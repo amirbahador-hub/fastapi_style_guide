@@ -1,0 +1,31 @@
+# Local infrastructure only. The app itself runs on the host via `make run`,
+# so a reload is instant and a debugger attaches without extra plumbing.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "{{ cookiecutter.postgres_port }}:5432"
+    environment:
+      POSTGRES_USER: {{ cookiecutter.postgres_user }}
+      POSTGRES_PASSWORD: {{ cookiecutter.postgres_password }}
+      POSTGRES_DB: {{ cookiecutter.postgres_db }}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{ cookiecutter.postgres_user }}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+{%- if cookiecutter.cache_backend == 'redis' %}
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --save 20 1 --loglevel warning --requirepass redis_password
+{%- endif %}
+
+volumes:
+  pgdata:

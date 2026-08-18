@@ -1,0 +1,32 @@
+{
+    "project_name": "My Service",
+    "project_slug": "{{ cookiecutter.project_name|lower|replace(' ', '-')|replace('_', '-') }}",
+    "project_description": "A FastAPI service built with the FastAPI Style Guide layout",
+
+    "author_name": "author",
+    "author_email": "author@example.com",
+
+    "python_version": "3.12",
+
+    "example_module": "widgets",
+    "example_model": "Widget",
+
+    "use_auth": ["y", "n"],
+    "cache_backend": ["redis", "postgres-unlogged", "none"],
+    "use_prometheus": ["y", "n"],
+    "use_github_actions": ["y", "n"],
+
+    "postgres_user": "postgres",
+    "postgres_password": "postgres",
+    "postgres_db": "appdb",
+    "postgres_port": "5432",
+    "test_postgres_port": "64217",
+
+    "api_prefix": "/api/v1",
+
+    "license": ["MIT", "Apache-2.0", "Proprietary", "None"],
+
+    "_copy_without_render": [
+        "alembic/script.py.mako"
+    ]
+}

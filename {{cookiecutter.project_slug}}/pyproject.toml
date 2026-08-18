@@ -1,0 +1,116 @@
+[tool.poetry]
+name = "{{ cookiecutter.project_slug }}"
+version = "0.1.0"
+description = "{{ cookiecutter.project_description }}"
+authors = ["{{ cookiecutter.author_name }} <{{ cookiecutter.author_email }}>"]
+{%- if cookiecutter.license != 'None' %}
+license = "{{ cookiecutter.license }}"
+{%- endif %}
+readme = "README.md"
+packages = [{ include = "app" }, { include = "cli" }]
+
+[tool.poetry.dependencies]
+python = "^{{ cookiecutter.python_version }}"
+fastapi = "^0.118.0"
+uvicorn = { extras = ["standard"], version = "^0.37.0" }
+gunicorn = "^23.0.0"
+pydantic = "^2.11.0"
+pydantic-settings = "^2.10.0"
+sqlalchemy = { extras = ["asyncio"], version = "^2.0.40" }
+asyncpg = "^0.30.0"
+alembic = "^1.16.0"
+typer = "^0.16.0"
+python-dotenv = "^1.1.0"  # pydantic-settings needs it for `env_file`
+asgi-correlation-id = "^4.3.4"
+{%- if cookiecutter.use_auth == 'y' %}
+pyjwt = "^2.10.1"
+bcrypt = "^4.2.1"
+email-validator = "^2.2.0"
+{%- endif %}
+{%- if cookiecutter.cache_backend == 'redis' %}
+redis = "^6.2.0"
+{%- endif %}
+{%- if cookiecutter.use_prometheus == 'y' %}
+prometheus-fastapi-instrumentator = "^7.1.0"
+{%- endif %}
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.4.0"
+pytest-asyncio = "^1.1.0"
+pytest-cov = "^7.0.0"
+pytest-xdist = "^3.8.0"
+pytest-timeout = "^2.4.0"
+httpx = "^0.28.1"
+faker = "^37.0.0"
+ruff = "^0.13.0"
+mypy = "^1.18.0"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py{{ cookiecutter.python_version|replace('.', '') }}"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "C4",   # comprehensions
+    "T20",  # no print in application code
+    "RUF",
+]
+ignore = [
+    "B008",   # Depends(...) in a default argument is the FastAPI idiom
+    "E501",   # line length is handled by the formatter
+    "UP040",  # PEP 695 `type X = ...` -- not available on python 3.11
+    "UP046",  # PEP 695 generic classes -- not available on python 3.11
+    "UP047",  # PEP 695 generic functions -- not available on python 3.11
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"cli/*" = ["T20"]
+"scripts/*" = ["T20"]
+
+[tool.ruff.format]
+preview = true
+
+
+[tool.mypy]
+python_version = "{{ cookiecutter.python_version }}"
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+exclude = ["alembic/versions/"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+
+[tool.coverage.run]
+source = ["app", "cli"]
+omit = ["*/alembic/*", "*/tests/*"]
+
+[tool.coverage.report]
+skip_empty = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
